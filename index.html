@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>চূড়ান্ত নিষ্পত্তি সারসংক্ষেপ — এক্সট্র্যাক্টর</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+  :root{
+    --cloth: #2f4d3a;
+    --cloth-dark: #23392b;
+    --paper: #efe9d8;
+    --paper-line: #d9d0b4;
+    --ink: #1c2321;
+    --ink-soft: #4a5148;
+    --brass: #b98a2e;
+    --brass-light: #d8ad55;
+    --red-seal: #8c2f2f;
+    --ok: #2f6d4f;
+    --err: #a13a3a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 34px;
+    background-position: 0 92px;
+    color: var(--ink);
+    font-family: 'Hind Siliguri', sans-serif;
+    min-height: 100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-bottom: 60px;
+  }
+  .cover{
+    width:100%;
+    background: linear-gradient(180deg, var(--cloth) 0%, var(--cloth-dark) 100%);
+    color: var(--paper);
+    padding: 30px 20px 26px;
+    text-align:center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    position:relative;
+    border-bottom: 4px solid var(--brass);
+  }
+  .cover::before, .cover::after{
+    content:"";
+    position:absolute;
+    top:14px; bottom:14px;
+    width:2px;
+    background: rgba(216,173,85,0.35);
+  }
+  .cover::before{ left:14px; }
+  .cover::after{ right:14px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:.24em;
+    font-size:11px;
+    color: var(--brass-light);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Tiro Bangla', serif;
+    font-weight:400;
+    font-size: 30px;
+    margin: 0 0 6px;
+  }
+  .sub{
+    font-size:14px;
+    color: rgba(239,233,216,0.75);
+    max-width:560px;
+    margin: 0 auto;
+    line-height:1.6;
+  }
+
+  main{
+    width:100%;
+    max-width: 760px;
+    padding: 34px 20px 0;
+  }
+
+  .card{
+    background: #fbf8ef;
+    border: 1px solid var(--paper-line);
+    box-shadow: 3px 3px 0 rgba(28,35,33,0.06);
+    padding: 26px;
+    margin-bottom: 22px;
+  }
+  .card h2{
+    font-family:'Tiro Bangla', serif;
+    font-weight:400;
+    font-size:18px;
+    margin: 0 0 4px;
+    color: var(--cloth-dark);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .card h2 .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:#fff;
+    background: var(--cloth);
+    border-radius: 3px;
+    padding: 2px 7px;
+  }
+  .card p.hint{
+    font-size:13px;
+    color: var(--ink-soft);
+    margin: 4px 0 16px;
+  }
+
+  #dropzone{
+    border: 2px dashed #b7ab84;
+    background:
+      repeating-linear-gradient(135deg, rgba(47,77,58,0.03) 0 10px, transparent 10px 20px);
+    padding: 30px 18px;
+    text-align:center;
+    cursor:pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+    position:relative;
+  }
+  #dropzone:hover, #dropzone.drag{
+    border-color: var(--brass);
+    background-color: rgba(185,138,46,0.06);
+  }
+  #dropzone .clip{
+    position:absolute;
+    top:-14px; left:50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width:34px; height:20px;
+    background: linear-gradient(180deg, #cfc7ab, #a89d78);
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.25);
+  }
+  #dropzone .icon{
+    font-size: 26px;
+    margin-bottom: 8px;
+    display:block;
+  }
+  #dropzone .primary{
+    font-weight:600;
+    color: var(--cloth-dark);
+  }
+  #dropzone .secondary{
+    font-size:12px;
+    color: var(--ink-soft);
+    margin-top:4px;
+  }
+  #fileInput{ display:none; }
+
+  .filepill{
+    display:none;
+    align-items:center;
+    gap:10px;
+    margin-top:14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    background: var(--paper);
+    border:1px solid var(--paper-line);
+    padding: 8px 12px;
+  }
+  .filepill.show{ display:flex; }
+  .filepill .dot{ width:8px;height:8px;border-radius:50%; background: var(--ok); flex-shrink:0;}
+
+  #log{
+    margin-top:16px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    white-space:pre-wrap;
+    line-height:1.7;
+    color: var(--ink-soft);
+    min-height: 20px;
+  }
+  #log .line-ok::before{ content:"✓  "; color: var(--ok); }
+  #log .line-err::before{ content:"✗  "; color: var(--err); }
+  #log .line-err{ color: var(--err); }
+
+  .result{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap: 18px;
+    flex-wrap:wrap;
+    border-top: 1px dashed var(--paper-line);
+    margin-top: 20px;
+    padding-top: 20px;
+  }
+  .result.show{ display:flex; }
+  .stat{
+    font-family:'JetBrains Mono', monospace;
+  }
+  .stat .n{
+    font-size: 30px;
+    color: var(--cloth-dark);
+    font-weight:700;
+    line-height:1;
+  }
+  .stat .l{
+    font-size:11px;
+    color: var(--ink-soft);
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .stat.total .n{ color: var(--brass); }
+
+  button#downloadBtn{
+    font-family:'Hind Siliguri', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    background: var(--cloth);
+    color: var(--paper);
+    border: none;
+    padding: 13px 26px;
+    cursor:pointer;
+    position:relative;
+    letter-spacing:.02em;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  button#downloadBtn:hover{ background: var(--cloth-dark); }
+  button#downloadBtn:active{ transform: translateY(1px); }
+  button#downloadBtn:disabled{
+    background:#b9b09a; cursor:not-allowed;
+  }
+
+  .seal{
+    position:absolute;
+    top:-26px; right:-14px;
+    width:78px; height:78px;
+    border-radius:50%;
+    border: 2.5px solid var(--red-seal);
+    color: var(--red-seal);
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    font-family:'Tiro Bangla', serif;
+    font-size:11.5px;
+    line-height:1.25;
+    transform: rotate(-14deg) scale(0);
+    opacity:0;
+    background: rgba(255,255,255,0.6);
+    transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .3s ease;
+    pointer-events:none;
+  }
+  .seal.show{ transform: rotate(-14deg) scale(1); opacity: .92; }
+  .seal::after{
+    content:"";
+    position:absolute;
+    inset: 6px;
+    border-radius:50%;
+    border: 1px solid var(--red-seal);
+  }
+
+  table.preview{
+    width:100%;
+    border-collapse:collapse;
+    margin-top: 18px;
+    font-size:13px;
+  }
+  table.preview th, table.preview td{
+    border-bottom: 1px solid var(--paper-line);
+    padding: 7px 8px;
+    text-align:left;
+  }
+  table.preview th{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color: var(--ink-soft);
+    font-weight:600;
+  }
+  table.preview td.num{ font-family:'JetBrains Mono', monospace; text-align:right; }
+  .previewwrap{
+    max-height: 260px;
+    overflow:auto;
+    margin-top: 10px;
+    border: 1px solid var(--paper-line);
+  }
+
+  footer{
+    max-width:760px;
+    width:100%;
+    padding: 4px 20px 0;
+    font-size:12px;
+    color: var(--ink-soft);
+    text-align:center;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">Final Settlement · Batch Extractor</div>
+  <h1>চূড়ান্ত নিষ্পত্তি সারসংক্ষেপ</h1>
+  <div class="sub">একই ফরম্যাটের এক্সেল ফাইল আপলোড করুন — আইডি নং, অব্যাহতির তারিখ, কার্যকরী তারিখ এবং সর্বমোট প্রদান স্বয়ংক্রিয়ভাবে বের করে একটি পরিষ্কার সারাংশ শীট তৈরি হবে, ডাউনলোডের জন্য প্রস্তুত।</div>
+</div>
+
+<main>
+
+  <div class="card" style="position:relative; overflow:visible;">
+    <h2><span class="num">০১</span> ফাইল আপলোড করুন</h2>
+    <p class="hint">প্রতিটি কর্মীর রেকর্ড শুরু হয় "নাম" দিয়ে এবং শেষ হয় "সর্বমোট প্রদান" দিয়ে — এই কাঠামো ঠিক থাকলেই কাজ করবে।</p>
+
+    <div id="dropzone">
+      <div class="clip"></div>
+      <span class="icon">📎</span>
+      <div class="primary">এখানে .xlsx ফাইল টেনে আনুন, অথবা ক্লিক করে বেছে নিন</div>
+      <div class="secondary">একবারে একটি ফাইল · শুধু .xlsx</div>
+    </div>
+    <input type="file" id="fileInput" accept=".xlsx">
+
+    <div class="filepill" id="filepill">
+      <span class="dot"></span>
+      <span id="filename"></span>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none; position:relative; overflow:visible;">
+    <div class="seal" id="seal">যাচাই<br>সম্পন্ন</div>
+    <h2><span class="num">০২</span> সারসংক্ষেপ</h2>
+    <p class="hint">নিচের তথ্যগুলো নতুন এক্সেল ফাইলে সাজানো হয়েছে, ডাউনলোড করে নিন।</p>
+
+    <div class="result" id="result">
+      <div class="stat">
+        <div class="n" id="statCount">0</div>
+        <div class="l">জন কর্মী</div>
+      </div>
+      <div class="stat total">
+        <div class="n" id="statTotal">0</div>
+        <div class="l">সর্বমোট প্রদান (৳)</div>
+      </div>
+      <button id="downloadBtn" disabled>এক্সেল ডাউনলোড করুন ⤓</button>
+    </div>
+
+    <div class="previewwrap" id="previewWrap" style="display:none;">
+      <table class="preview" id="previewTable"></table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  সম্পূর্ণ প্রক্রিয়াটি আপনার ব্রাউজারেই ঘটে — কোনো ফাইল কোথাও আপলোড বা সংরক্ষণ করা হয় না।
+</footer>
+
+<script>
+const LABELS = {
+  name: 'bvgt',
+  id: 'AvB wW bst',
+  obbahoti: 'Ae¨vnwZi ZvwiLt',
+  karjokari: 'Kvh©Kix ZvwiLt',
+  sorbomot: 'me©‡gvU cÖ‡`q t'
+};
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const filepill = document.getElementById('filepill');
+const filenameEl = document.getElementById('filename');
+const logEl = document.getElementById('log');
+const resultCard = document.getElementById('resultCard');
+const resultRow = document.getElementById('result');
+const seal = document.getElementById('seal');
+const statCount = document.getElementById('statCount');
+const statTotal = document.getElementById('statTotal');
+const downloadBtn = document.getElementById('downloadBtn');
+const previewWrap = document.getElementById('previewWrap');
+const previewTable = document.getElementById('previewTable');
+
+let outputBuffer = null;
+let outputName = 'final_settlement_summary.xlsx';
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
+
+function log(msg, ok = true) {
+  const line = document.createElement('div');
+  line.className = ok ? 'line-ok' : 'line-err';
+  line.textContent = msg;
+  logEl.appendChild(line);
+}
+
+function resetUI() {
+  logEl.innerHTML = '';
+  resultCard.style.display = 'none';
+  resultRow.classList.remove('show');
+  seal.classList.remove('show');
+  previewWrap.style.display = 'none';
+  previewTable.innerHTML = '';
+  downloadBtn.disabled = true;
+  outputBuffer = null;
+}
+
+async function handleFile(file) {
+  resetUI();
+  filenameEl.textContent = file.name;
+  filepill.classList.add('show');
+
+  if (!file.name.toLowerCase().endsWith('.xlsx')) {
+    log('শুধুমাত্র .xlsx ফাইল সমর্থিত।', false);
+    return;
+  }
+
+  log('ফাইল পড়া হচ্ছে…');
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf);
+    const ws = wb.worksheets[0];
+    log(`শীট পাওয়া গেছে: "${ws.name}" (${ws.rowCount} সারি)`);
+
+    const records = extractRecords(ws);
+
+    if (records.length === 0) {
+      log('কোনো রেকর্ড খুঁজে পাওয়া যায়নি — ফাইলের কাঠামো মূল টেমপ্লেটের সাথে মিলছে না।', false);
+      return;
+    }
+
+    const incomplete = records.filter(r => !(r.id !== undefined && r.obbahoti !== undefined && r.karjokari !== undefined && r.sorbomot !== undefined));
+    log(`${records.length}টি রেকর্ড শনাক্ত হয়েছে।`);
+    if (incomplete.length) {
+      log(`${incomplete.length}টি রেকর্ডে কিছু তথ্য অসম্পূর্ণ (ফাঁকা রাখা হয়েছে)।`, false);
+    } else {
+      log('সব রেকর্ড সম্পূর্ণ — কোনো তথ্য অনুপস্থিত নয়।');
+    }
+
+    const { buffer, total } = await buildOutput(records);
+    outputBuffer = buffer;
+
+    statCount.textContent = records.length;
+    statTotal.textContent = total.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    renderPreview(records);
+
+    resultCard.style.display = 'block';
+    requestAnimationFrame(() => {
+      resultRow.classList.add('show');
+      setTimeout(() => seal.classList.add('show'), 150);
+    });
+    downloadBtn.disabled = false;
+
+  } catch (err) {
+    console.error(err);
+    log('ফাইল প্রসেস করতে সমস্যা হয়েছে: ' + err.message, false);
+  }
+}
+
+function cellText(cell) {
+  const v = cell ? cell.value : null;
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'object' && v.richText) {
+    return v.richText.map(t => t.text).join('');
+  }
+  if (typeof v === 'object' && v.text) return v.text;
+  return v;
+}
+
+function extractRecords(ws) {
+  const records = [];
+  let cur = null;
+
+  ws.eachRow({ includeEmpty: true }, (row) => {
+    const a = cellText(row.getCell(1));
+    const b = cellText(row.getCell(2));
+    const f = cellText(row.getCell(6));
+    const h = row.getCell(8) ? row.getCell(8).value : null;
+
+    if (typeof a === 'string' && a.trim() === LABELS.name) {
+      if (cur) records.push(cur);
+      cur = { name: typeof b === 'string' ? b.trim() : b };
+    }
+    if (typeof f === 'string' && cur) {
+      const fs = f.trim();
+      if (fs === LABELS.id) cur.id = h;
+      else if (fs === LABELS.obbahoti) cur.obbahoti = h;
+      else if (fs === LABELS.karjokari) cur.karjokari = h;
+      else if (fs === LABELS.sorbomot) cur.sorbomot = h;
+    }
+  });
+  if (cur) records.push(cur);
+  return records;
+}
+
+function fmtDate(v) {
+  if (!(v instanceof Date)) return v || '';
+  const d = String(v.getDate()).padStart(2, '0');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${d}-${months[v.getMonth()]}-${v.getFullYear()}`;
+}
+
+function renderPreview(records) {
+  const rows = records.slice(0, 8);
+  let html = '<thead><tr><th>নাম</th><th>আইডি</th><th>অব্যাহতি</th><th>কার্যকরী</th><th style="text-align:right;">সর্বমোট প্রদান</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    html += `<tr>
+      <td>${r.name ?? ''}</td>
+      <td>${r.id ?? ''}</td>
+      <td>${fmtDate(r.obbahoti)}</td>
+      <td>${fmtDate(r.karjokari)}</td>
+      <td class="num">${typeof r.sorbomot === 'number' ? Math.round(r.sorbomot).toLocaleString('en-US', {maximumFractionDigits:0}) : (r.sorbomot ?? '')}</td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  previewTable.innerHTML = html;
+  previewWrap.style.display = 'block';
+  if (records.length > 8) {
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:11px;color:#4a5148;padding:6px 8px;font-family:JetBrains Mono, monospace;';
+    note.textContent = `… এবং আরও ${records.length - 8}টি রেকর্ড (সম্পূর্ণ তালিকা ডাউনলোডকৃত ফাইলে আছে)`;
+    previewWrap.appendChild(note);
+  }
+}
+
+async function buildOutput(records) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('চুড়ান্ত নিষ্পত্তি সারসংক্ষেপ');
+
+  const headerFont = { name: 'Nirmala UI', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+  const bodyFont = { name: 'Nirmala UI', size: 11 };
+  const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E78' } };
+  const altFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
+  const thin = { style: 'thin', color: { argb: 'FFBFBFBF' } };
+  const border = { top: thin, bottom: thin, left: thin, right: thin };
+
+  ws.mergeCells('A1:F1');
+  const titleCell = ws.getCell('A1');
+  titleCell.value = 'ফ্রেন্ডস নিটিংস লিমিটেড — চুড়ান্ত নিষ্পত্তি (Final Settlement) — অব্যাহতিপ্রাপ্ত কর্মীদের সারসংক্ষেপ';
+  titleCell.font = { name: 'Nirmala UI', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+  titleCell.fill = headerFill;
+  titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(1).height = 26;
+
+  const headerRowIdx = 3;
+  const headers = ['ক্রমিক নং', 'নাম', 'আইডি নং', 'অব্যাহতির তারিখ', 'কার্যকরী তারিখ', 'সর্বমোট প্রদান'];
+  headers.forEach((h, i) => {
+    const c = ws.getRow(headerRowIdx).getCell(i + 1);
+    c.value = h;
+    c.font = headerFont;
+    c.fill = headerFill;
+    c.alignment = { horizontal: 'center', vertical: 'middle' };
+    c.border = border;
+  });
+
+  const startRow = headerRowIdx + 1;
+  records.forEach((rec, i) => {
+    const r = startRow + i;
+    const row = ws.getRow(r);
+    row.getCell(1).value = i + 1;
+    row.getCell(2).value = rec.name ?? '';
+    row.getCell(3).value = rec.id ?? '';
+    row.getCell(4).value = rec.obbahoti instanceof Date ? rec.obbahoti : (rec.obbahoti ?? '');
+    row.getCell(5).value = rec.karjokari instanceof Date ? rec.karjokari : (rec.karjokari ?? '');
+    row.getCell(6).value = typeof rec.sorbomot === 'number' ? Math.round(rec.sorbomot) : (rec.sorbomot ?? '');
+
+    const fill = (i % 2 === 1) ? altFill : null;
+    for (let col = 1; col <= 6; col++) {
+      const cell = row.getCell(col);
+      cell.font = bodyFont;
+      cell.border = border;
+      if (fill) cell.fill = fill;
+      if (col === 1 || col === 3) cell.alignment = { horizontal: 'center', vertical: 'middle' };
+      else if (col === 4 || col === 5) { cell.alignment = { horizontal: 'center', vertical: 'middle' }; cell.numFmt = 'dd-mmm-yyyy'; }
+      else if (col === 6) { cell.alignment = { horizontal: 'right', vertical: 'middle' }; cell.numFmt = '#,##0'; }
+      else cell.alignment = { horizontal: 'left', vertical: 'middle' };
+    }
+  });
+
+  const totalRow = startRow + records.length;
+  ws.mergeCells(totalRow, 1, totalRow, 5);
+  const totalLabelCell = ws.getCell(totalRow, 1);
+  totalLabelCell.value = 'সর্বমোট (Grand Total)';
+  totalLabelCell.font = { name: 'Nirmala UI', size: 11, bold: true };
+  totalLabelCell.alignment = { horizontal: 'right', vertical: 'middle' };
+  totalLabelCell.border = border;
+
+  const total = records.reduce((s, r) => s + (typeof r.sorbomot === 'number' ? Math.round(r.sorbomot) : 0), 0);
+  const sumCell = ws.getCell(totalRow, 6);
+  sumCell.value = { formula: `SUM(F${startRow}:F${totalRow - 1})`, result: total };
+  sumCell.font = { name: 'Nirmala UI', size: 11, bold: true };
+  sumCell.numFmt = '#,##0';
+  sumCell.alignment = { horizontal: 'right', vertical: 'middle' };
+  sumCell.border = border;
+  sumCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } };
+
+  ws.columns = [
+    { width: 10 }, { width: 26 }, { width: 14 }, { width: 18 }, { width: 18 }, { width: 18 }
+  ];
+  ws.views = [{ state: 'frozen', ySplit: startRow - 1 }];
+
+  const buffer = await wb.xlsx.writeBuffer();
+  return { buffer, total };
+}
+
+downloadBtn.addEventListener('click', () => {
+  if (!outputBuffer) return;
+  const blob = new Blob([outputBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = outputName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+</script>
+
+</body>
+</html>
